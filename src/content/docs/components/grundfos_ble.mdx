@@ -1,0 +1,57 @@
+---
+title: "Grundfos BLE"
+description: "Instructions for finding the MAC address of Grundfos devices over Bluetooth LE."
+---
+
+import APIRef from '@components/APIRef.astro';
+
+The `grundfos_ble` component logs the name and MAC address of each Grundfos device in range, so that you can find
+the address for a [BLE Client](/components/ble_client/) without a scanner app. Grundfos devices send service data
+with the UUID `0xFE5D`, which the Bluetooth SIG assigned to Grundfos. The component only listens; it does not connect
+to the devices.
+
+It has been tested with a Grundfos ALPHA3. To read such a pump, see [Grundfos ALPHA](/components/grundfos_alpha/).
+
+```yaml
+# Example configuration entry
+esp32_ble_tracker:
+
+grundfos_ble:
+```
+
+The log then shows each device once after boot:
+
+```text
+[I][grundfos_ble]: Found Grundfos device 'ALPHA3 25-60 180' (MAC: XX:XX:XX:XX:XX:XX, RSSI: -48 dB)
+```
+
+A pump only advertises while no other device is connected to it, so close the Grundfos GO app first. Once you have
+the address, remove `grundfos_ble` from the configuration.
+
+## Configuration Variables
+
+- **id** (*Optional*, [ID](/guides/configuration-types/#id)): Manually specify the ID used for code generation.
+- **ble_hub_id** (*Optional*, [ID](/guides/configuration-types/#id)): The BLE tracker hub to receive advertisements
+  from. Auto-generated when only one tracker is configured; set it explicitly to disambiguate multiple trackers.
+
+## Several Pumps
+
+The component logs up to 8 devices. To tell several pumps apart:
+
+- Pumps of different models show different names.
+- Give each pump its own name in the Grundfos GO app. The pump advertises that name at once. After a name is
+  removed, the pump keeps advertising the old name until its next power cut.
+- The nearer pump has the stronger RSSI.
+- Switch one pump off; it then no longer advertises. The component logs each device only once per boot, so restart
+  the ESP32 after switching the pump off.
+
+With the [debug log level](/components/logger/), the component also logs the service data of each device. This helps
+to report a Grundfos device that is not supported yet.
+
+## See Also
+
+- [Grundfos ALPHA](/components/grundfos_alpha/)
+- [GENIbus over Bluetooth LE](/components/genibus_ble/)
+- [BLE Client](/components/ble_client/)
+- [ESP32 BLE Tracker](/components/esp32_ble_tracker/)
+- <APIRef text="grundfos_listener.h" path="grundfos_ble/grundfos_listener.h" />
